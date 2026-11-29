@@ -75,3 +75,43 @@ elif page == "New Report":
             )
         else:
             st.error("Please enter a company name.")
+
+
+
+# SUPABASE CONNECTION TEST
+
+import urllib.request
+import urllib.error
+
+st.sidebar.divider()
+st.sidebar.subheader("Database Connection")
+
+if st.sidebar.button("Test Supabase Connection"):
+    try:
+        supabase_url = st.secrets["SUPABASE_URL"].rstrip("/")
+        supabase_key = st.secrets["SUPABASE_KEY"]
+
+        request = urllib.request.Request(
+            f"{supabase_url}/auth/v1/health",
+            headers={"apikey": supabase_key}
+        )
+
+        with urllib.request.urlopen(request, timeout=10) as response:
+            if response.status == 200:
+                st.sidebar.success("Supabase service reachable!")
+            else:
+                st.sidebar.warning("Unexpected service response.")
+
+    except KeyError:
+        st.sidebar.error("Supabase configuration missing.")
+
+    except urllib.error.HTTPError as error:
+        st.sidebar.error(
+            f"Supabase returned HTTP {error.code}."
+        )
+
+    except urllib.error.URLError:
+        st.sidebar.error("Cannot reach Supabase.")
+
+    except Exception:
+        st.sidebar.error("Connection test failed.")
